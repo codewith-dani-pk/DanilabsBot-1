@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "outputDirectory": "vercel-empty",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30,
+      "includeFiles": "{public/**,settings.json,package.json}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "installCommand": "npm install --omit=optional"
+}

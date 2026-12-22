@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0f14">
+<title>Bot_of_Danilabs Dashboard</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Danilabs Bot">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="v5.css">
+</head>
+<body data-tab="home">
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Bot_of_Danilabs home">
+    <img src="logo.svg" alt="" width="34" height="34">
+    <span class="brand-t"><b>Bot_of_Danilabs</b><small>by Danilabs</small></span>
+  </a>
+  <div class="pill" id="top-pill" role="status" aria-live="polite"><i class="dot"></i><span id="top-pill-t">Connecting…</span></div>
+  <nav class="rail-nav" aria-label="Pages">
+    <button type="button" data-tab="home" data-tabbtn aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Overview</span></button>
+    <button type="button" data-tab="control" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/><path d="M7.2 6h9.6a4.2 4.2 0 0 1 4 3l1.2 5.2a3 3 0 0 1-5.3 2.4L15 14H9l-1.7 2.6A3 3 0 0 1 2 14.2L3.2 9a4.2 4.2 0 0 1 4-3Z"/></svg><span>Control</span></button>
+    <button type="button" data-tab="auto" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Automation</span></button>
+    <button type="button" data-tab="console" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M13 15h4"/></svg><span>Console</span></button>
+    <button type="button" data-tab="server" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg><span>Server</span></button>
+    <button type="button" data-tab="health" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span>Health</span></button>
+    <button type="button" data-tab="setup" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="top-actions">
+        <button class="btn ghost" id="install-btn" hidden>Install app</button>
+    <button class="btn ghost" id="theme-btn" aria-label="Switch between dark and light theme" title="Switch theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg><span>Theme</span></button>
+  </div>
+</header>
+
+<div class="offline-bar" id="offline-bar" hidden>Dashboard lost connection to the bot server – retrying…</div>
+
+<main class="grid" id="grid">
+
+  <div class="pagehead"><h1 id="ph-title">Overview</h1><p id="ph-sub">Your bot, the server it keeps awake, and one button to take over.</p></div>
+  <div class="stack" data-s="home-a" data-tab="home">
+  <!-- LAUNCHER -->
+  <section class="card launcher" data-id="launcher" data-tab="home">
+    <header class="card-h"><button class="grip" aria-label="Move Launcher card. Arrow up/down to reorder"></button><h2>Launcher</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Launcher card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Launcher card">–</button></div></header>
+    <div class="card-b">
+      <div class="lc-brand">
+        <img src="logo.svg" alt="" width="56" height="56">
+        <div class="lc-title"><b id="lc-name">Bot_of_Danilabs</b><small id="lc-sub" class="muted">Connecting…</small></div>
+        <span class="lc-state" id="lc-state" data-s="offline">Offline</span>
+      </div>
+      <button class="play-btn" id="play-open" type="button"><span>MANUAL PLAY</span><small>Walk, mine, build &amp; use the inventory yourself</small></button>
+      <div class="lc-actions">
+        <button class="btn good" id="lc-start" type="button">Start</button>
+        <button class="btn" id="lc-restart" type="button">Restart</button>
+        <button class="btn bad" id="lc-stop" type="button">Stop</button>
+      </div>
+      <div class="lc-chips" role="group" aria-label="Quick automation">
+        <label class="chip-t"><input type="checkbox" data-p="utils.anti-afk.enabled"><span>Anti-AFK</span></label>
+        <label class="chip-t"><input type="checkbox" data-p="combat.auto-eat"><span>Auto-eat</span></label>
+        <label class="chip-t"><input type="checkbox" data-p="auto.armor"><span>Auto-armor</span></label>
+        <label class="chip-t"><input type="checkbox" data-p="auto.jump"><span>Auto-jump</span></label>
+        <label class="chip-t"><input type="checkbox" data-p="auto.collect"><span>Auto-collect</span></label>
+        <label class="chip-t"><input type="checkbox" data-p="auto.flee"><span>Auto-flee</span></label>
+        <label class="chip-t"><input type="checkbox" data-p="modules.combat"><span>Fight mobs</span></label>
+        <label class="chip-t"><input type="checkbox" data-p="utils.auto-reconnect"><span>Auto-reconnect</span></label>
+      </div>
+      <ol class="lc-steps muted">
+        <li>Set your server in <b>Setup → Connection</b>.</li>
+        <li>Press <b>Start</b> – the bot keeps the server awake on its own.</li>
+        <li>Press <b>Manual Play</b> when you want to control it. <b>✕ Auto</b> hands it back.</li>
+      </ol>
+    </div>
+  </section>
+  <!-- PLAYERS -->
+  <section class="card" data-id="players" data-tab="home">
+    <header class="card-h"><button class="grip" aria-label="Move Players card. Arrow up/down to reorder"></button><h2>Players <span class="count" id="pl-count">0</span></h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Players card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Players card">–</button></div></header>
+    <div class="card-b"><ul class="list" id="pl-list"><li class="muted">Not connected</li></ul>      <h3 class="subhead">Latest activity</h3>
+      <ol class="activity" id="st-activity" aria-live="polite"><li class="muted">Nothing yet</li></ol>
+    </div>
+  </section>
+  </div>
+
+  <div class="stack" data-s="home-b" data-tab="home">
+  <!-- STATUS -->
+  <section class="card" data-id="status" data-tab="home">
+    <header class="card-h"><button class="grip" aria-label="Move Status card. Arrow up/down to reorder"></button><h2>Status</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Status card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Status card">–</button></div></header>
+    <div class="card-b">
+      <div class="hero" id="hero"><span class="orb"></span>
+        <div><div class="hero-l" id="st-label">Connecting…</div><div class="muted" id="st-detail">Waiting for the bot</div></div></div>
+      <dl class="kv">
+        <div><dt>Uptime</dt><dd id="st-uptime">—</dd></div>
+        <div><dt>Mode</dt><dd id="st-mode">—</dd></div>
+        <div><dt>Server</dt><dd id="st-server">—</dd></div>
+        <div><dt>Version</dt><dd id="st-version">—</dd></div>
+        <div><dt>Ping</dt><dd id="st-ping">—</dd></div>
+        <div><dt>Reconnects</dt><dd id="st-reco">0</dd></div>
+      </dl>
+      <div class="btn-row" hidden>
+        <button class="btn good" id="btn-start">Start</button>
+        <button class="btn bad" id="btn-stop">Stop</button>
+        <button class="btn" id="btn-restart">Restart</button>
+      </div>
+    </div>
+  </section>
+  <!-- VITALS -->
+  <section class="card" data-id="vitals" data-tab="home">
+    <header class="card-h"><button class="grip" aria-label="Move Vitals card. Arrow up/down to reorder"></button><h2>Vitals &amp; world</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Vitals card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Vitals card">–</button></div></header>
+    <div class="card-b">
+      <div class="bar-row"><span>Health</span><div class="bar hp"><i id="bar-hp"></i></div><b id="v-hp">—</b></div>
+      <div class="bar-row"><span>Food</span><div class="bar food"><i id="bar-food"></i></div><b id="v-food">—</b></div>
+      <div class="bar-row"><span>XP</span><div class="bar xp"><i id="bar-xp"></i></div><b id="v-xp">—</b></div>
+      <div class="coords">
+        <div><small>X</small><b id="c-x">—</b></div>
+        <div><small>Y</small><b id="c-y">—</b></div>
+        <div><small>Z</small><b id="c-z">—</b></div>
+      </div>
+      <dl class="kv">
+        <div><dt>Facing</dt><dd id="v-face">—</dd></div>
+        <div><dt>Game mode</dt><dd id="v-gm">—</dd></div>
+        <div><dt>Dimension</dt><dd id="v-dim">—</dd></div>
+        <div><dt>Time / weather</dt><dd id="v-time">—</dd></div>
+      </dl>
+          <h3 class="subhead">Hotbar</h3>
+      <div class="hotbar mini" id="hotbar-mini" role="group" aria-label="Hotbar"></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="stack" data-s="ctl-a" data-tab="control">
+  <!-- CONTROL PAD -->
+  <section class="card" data-id="control" data-tab="control">
+    <header class="card-h"><button class="grip" aria-label="Move Control card. Arrow up/down to reorder"></button><h2>Move &amp; jump</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Control card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Control card">–</button></div></header>
+    <div class="card-b">
+      <div class="manual" id="manual-bar">Auto mode – automation is driving the bot.
+        <button class="btn sm" id="btn-resume" hidden>Resume auto</button></div>
+
+      <div class="pad-wrap">
+        <div class="dpad" role="group" aria-label="Movement">
+          <button class="pad k-w" data-hold="forward" aria-label="Forward"><span>▲</span><small>W</small></button>
+          <button class="pad k-a" data-hold="left" aria-label="Strafe left"><span>◀</span><small>A</small></button>
+          <button class="pad k-s0" id="btn-halt" aria-label="Stop"><span>■</span><small>Stop</small></button>
+          <button class="pad k-d" data-hold="right" aria-label="Strafe right"><span>▶</span><small>D</small></button>
+          <button class="pad k-s" data-hold="back" aria-label="Back"><span>▼</span><small>S</small></button>
+        </div>
+        <div class="actions" role="group" aria-label="Actions">
+          <button class="pad wide" data-hold="jump" aria-label="Jump"><span>⤒</span><small>Jump · Space</small></button>
+          <button class="pad wide toggle" data-latch="sneak" aria-pressed="false"><span>⤓</span><small>Sneak · Shift</small></button>
+          <button class="pad wide toggle" data-latch="sprint" aria-pressed="false"><span>»</span><small>Sprint · Q</small></button>
+        </div>
+      </div>
+
+      <div class="subhead">Look</div>
+      <div class="look-row">
+        <button class="btn sm" data-look='{"dyaw":30}' aria-label="Turn left">⟲ 30°</button>
+        <button class="btn sm" data-look='{"dpitch":20}' aria-label="Look up">▲</button>
+        <button class="btn sm" data-look='{"dpitch":-20}' aria-label="Look down">▼</button>
+        <button class="btn sm" data-look='{"dyaw":-30}' aria-label="Turn right">30° ⟳</button>
+      </div>
+      <div class="look-row">
+        <button class="btn sm" data-look='{"dir":"north"}'>N</button>
+        <button class="btn sm" data-look='{"dir":"east"}'>E</button>
+        <button class="btn sm" data-look='{"dir":"south"}'>S</button>
+        <button class="btn sm" data-look='{"dir":"west"}'>W</button>
+      </div>
+
+      <div class="subhead">Walk to coordinates</div>
+      <form class="goto" id="goto-form">
+        <input type="number" id="g-x" placeholder="X" aria-label="X" step="1" required>
+        <input type="number" id="g-y" placeholder="Y" aria-label="Y" step="1" required>
+        <input type="number" id="g-z" placeholder="Z" aria-label="Z" step="1" required>
+        <button class="btn sm" type="submit">Go</button>
+        <button class="btn sm ghost" type="button" id="g-here" title="Fill with the bot's position">Here</button>
+      </form>
+
+      <label class="check"><input type="checkbox" id="kbd-toggle"> Keyboard controls <small class="muted">(WASD move · Space jump · Shift sneak · Q sprint · arrows look)</small></label>
+    </div>
+  </section>
+  </div>
+
+  <div class="stack" data-s="ctl-b" data-tab="control">
+  <!-- INVENTORY -->
+  <section class="card" data-id="inventory" data-tab="control">
+    <header class="card-h"><button class="grip" aria-label="Move Inventory card. Arrow up/down to reorder"></button><h2>Inventory</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Inventory card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Inventory card">–</button></div></header>
+    <div class="card-b">
+      <div class="hotbar" id="hotbar" role="group" aria-label="Hotbar"></div>
+      <ul class="list inv" id="inv-list"><li class="muted">Not connected</li></ul>
+      <button class="btn sm" id="btn-eat">Eat now</button>
+    </div>
+  </section>
+  </div>
+
+  <!-- CONSOLE -->
+  <section class="card" data-id="console" data-tab="console">
+    <header class="card-h"><button class="grip" aria-label="Move Console card. Arrow up/down to reorder"></button><h2>Console &amp; chat</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Console card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Console card">–</button></div></header>
+    <div class="card-b console">
+      <div class="c-bar">
+        <div class="seg" role="tablist" aria-label="Console filter">
+          <button role="tab" data-filter="all" aria-selected="true">All</button>
+          <button role="tab" data-filter="chat" aria-selected="false">Chat</button>
+          <button role="tab" data-filter="log" aria-selected="false">Bot log</button>
+          <button role="tab" data-filter="err" aria-selected="false">Errors</button>
+        </div>
+        <input type="search" id="c-search" placeholder="Filter…" aria-label="Filter console lines">
+        <label class="check sm"><input type="checkbox" id="c-auto" checked> Auto-scroll</label>
+        <button class="btn sm ghost" id="c-clear">Clear</button>
+        <button class="btn sm ghost" id="c-save">Save</button>
+      </div>
+      <div class="c-log" id="c-log" role="log" aria-live="off" tabindex="0"></div>
+      <div class="chips" id="chips" aria-label="Quick commands"></div>
+      <div class="c-in-wrap">
+        <div class="suggest" id="suggest" hidden></div>
+        <form class="c-in" id="c-form" autocomplete="off">
+          <span class="prompt" aria-hidden="true">›</span>
+          <input id="c-input" type="text" placeholder="Chat, /server command, or .bot command – press ↑ for history" aria-label="Command or chat message" maxlength="256" spellcheck="false">
+          <button class="btn sm ghost" type="button" id="c-star" title="Save as quick button" aria-label="Save as quick button">☆</button>
+          <button class="btn sm good" type="submit" id="c-send">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="stack" data-s="set-a" data-tab="setup">
+  <!-- CONNECTION -->
+  <section class="card" data-id="connection" data-tab="setup">
+    <header class="card-h"><button class="grip" aria-label="Move Connection card. Arrow up/down to reorder"></button><h2>Connection &amp; alerts</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Connection card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Connection card">–</button></div></header>
+    <div class="card-b">
+      <div class="two">
+        <label class="field"><span>Server address</span><input id="s-ip" maxlength="253" spellcheck="false"></label>
+        <label class="field"><span>Port</span><input id="s-port" type="number" min="1" max="65535"></label>
+      </div>
+      <div class="two">
+        <label class="field"><span>Bot username</span><input id="s-user" maxlength="16" spellcheck="false"></label>
+        <label class="field"><span>MC version <small class="muted">blank = auto</small></span><input id="s-ver" maxlength="16" placeholder="auto" spellcheck="false"></label>
+      </div>
+      <div class="btn-row"><button class="btn good" id="s-save">Save &amp; reconnect</button></div>
+      <hr>
+      <label class="check"><input type="checkbox" id="d-on"> Discord alerts</label>
+      <label class="field"><span>Webhook URL <small class="muted" id="d-state"></small></span>
+        <input id="d-url" type="password" placeholder="https://discord.com/api/webhooks/…" autocomplete="off" spellcheck="false"></label>
+      <div class="chk-row">
+        <label class="check"><input type="checkbox" id="d-conn"> Connect</label>
+        <label class="check"><input type="checkbox" id="d-disc"> Disconnect</label>
+        <label class="check"><input type="checkbox" id="d-chat"> Chat</label>
+      </div>
+      <div class="btn-row"><button class="btn" id="d-save">Save Discord</button><button class="btn ghost" id="d-clear">Remove webhook</button></div>
+    </div>
+  </section>
+  <!-- ACCOUNT -->
+  <section class="card" data-id="account" data-tab="setup">
+    <header class="card-h"><button class="grip" aria-label="Move Account card. Arrow up/down to reorder"></button><h2>Account &amp; advanced</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Account card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Account card">–</button></div></header>
+    <div class="card-b">
+      <p class="muted note" id="env-note" hidden></p>
+      <div class="two">
+        <label class="field"><span>Account type</span>
+          <select id="a-type"><option value="offline">Offline (cracked / Aternos)</option><option value="microsoft">Microsoft (premium)</option></select></label>
+        <label class="field"><span>Account password <small class="muted" id="a-pw-state"></small></span>
+          <input id="a-pw" type="password" placeholder="leave empty to keep" autocomplete="off"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="a-auth-on"> Auto /login &amp; /register</label>
+      <label class="field"><span>Server login password <small class="muted" id="a-auth-state"></small></span>
+        <input id="a-auth-pw" type="password" placeholder="leave empty to keep" autocomplete="off"></label>
+      <div class="two">
+        <label class="field"><span>Reconnect delay (ms)</span><input id="a-rc" type="number" min="500" max="600000"></label>
+        <label class="field"><span>Max reconnect delay (ms)</span><input id="a-rcmax" type="number" min="1000" max="3600000"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="a-creative"> Try /gamemode creative on join <small class="muted">(needs OP)</small></label>
+      <label class="check"><input type="checkbox" id="a-pos-on"> Go to a fixed position on join</label>
+      <div class="coords-in">
+        <input type="number" id="a-px" placeholder="X" aria-label="Position X"><input type="number" id="a-py" placeholder="Y" aria-label="Position Y"><input type="number" id="a-pz" placeholder="Z" aria-label="Position Z">
+      </div>
+      <div class="btn-row"><button class="btn good" id="a-save">Save &amp; reconnect</button></div>
+      <hr>
+      <h3 class="sub">🔒 Dashboard lock</h3>
+      <p class="muted note" id="a-lock-note"></p>
+      <div class="two">
+        <label class="field"><span>Current password</span><input id="a-cur" type="password" autocomplete="current-password"></label>
+        <label class="field"><span>New password <small class="muted">(min 6)</small></span><input id="a-dpw" type="password" autocomplete="new-password"></label>
+      </div>
+      <div class="two">
+        <label class="field"><span>Auto-lock when idle</span><select id="a-idle"><option value="0">Never</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></label>
+        <label class="field"><span>Dashboard port <small class="muted">(restart app)</small></span><input id="a-dport" type="number" min="1" max="65535"></label>
+      </div>
+      <div class="btn-row"><button class="btn good" id="a-dsave">Save</button><button class="btn" id="a-lock">🔒 Lock now</button><button class="btn ghost" id="a-logoutall">Log out all devices</button><button class="btn ghost" id="a-newkey" title="Needs your current password above">New recovery key</button></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="stack" data-s="auto-a" data-tab="auto">
+  <!-- AUTOMATION -->
+  <section class="card" data-id="automation" data-tab="auto">
+    <header class="card-h"><button class="grip" aria-label="Move Automation card. Arrow up/down to reorder"></button><h2>Automation</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Automation card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Automation card">–</button></div></header>
+    <div class="card-b">
+      <p class="muted note">Changes apply instantly and are saved to settings.json.</p>
+      <div class="switches" id="switches"></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="stack" data-s="auto-b" data-tab="auto">
+  <!-- FOLLOW -->
+  <section class="card" data-id="follow" data-tab="auto">
+    <header class="card-h"><button class="grip" aria-label="Move Follow a player card. Arrow up/down to reorder"></button><h2>Follow a player</h2><span class="count" id="fo-state">idle</span><div class="tools"><button class="tool size" title="Resize" aria-label="Resize Follow a player card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Follow a player card">–</button></div></header>
+    <div class="card-b">
+      <p class="muted note">The bot walks after the player and keeps a few blocks away. Other idle movement pauses while following.</p>
+      <div class="two">
+        <label class="field"><span>Player name</span><input id="fo-name" list="fo-list" maxlength="16" placeholder="e.g. Steve" autocomplete="off" spellcheck="false"><datalist id="fo-list"></datalist></label>
+        <div class="btn-row pad-top"><button class="btn good" id="fo-go">Follow</button><button class="btn ghost" id="fo-stop">Stop</button></div>
+      </div>
+      <hr>
+      <label class="field"><span>Connection timeout (seconds) <small class="muted">give up if the server never lets the bot spawn</small></span><input id="fo-timeout" type="number" min="30" max="600"></label>
+      <div class="btn-row"><button class="btn" id="fo-timeout-save">Save timeout</button></div>
+    </div>
+  </section>
+  <!-- AUTO MESSAGES -->
+  <section class="card" data-id="messages" data-tab="auto">
+    <header class="card-h"><button class="grip" aria-label="Move Auto-chat card. Arrow up/down to reorder"></button><h2>Auto chat messages</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize Auto-chat card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Auto-chat card">–</button></div></header>
+    <div class="card-b">
+      <label class="field"><span>Messages <small class="muted">one per line, sent in rotation</small></span>
+        <textarea id="msg-text" rows="5" spellcheck="false"></textarea></label>
+      <div class="two">
+        <label class="field"><span>Every (seconds)</span><input type="number" id="msg-delay" min="5" max="3600"></label>
+        <label class="check pad-top"><input type="checkbox" id="msg-on"> Enabled</label>
+      </div>
+      <div class="btn-row"><button class="btn good" id="msg-save">Save messages</button></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="stack" data-s="set-d" data-tab="setup">
+  <!-- ABOUT -->
+  <section class="card" data-id="about" data-tab="setup">
+    <header class="card-h"><button class="grip" aria-label="Move System card. Arrow up/down to reorder"></button><h2>System</h2>
+      <div class="tools"><button class="tool size" title="Resize" aria-label="Resize System card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse System card">–</button></div></header>
+    <div class="card-b">
+      <dl class="kv">
+        <div><dt>Memory</dt><dd id="y-mem">—</dd></div>
+        <div><dt>Dashboard up</dt><dd id="y-up">—</dd></div>
+        <div><dt>Errors seen</dt><dd id="y-err">0</dd></div>
+        <div><dt>Version</dt><dd id="y-ver">—</dd></div>
+      </dl>
+      <ul class="list err" id="y-errs"></ul>
+      <div class="credit"><img src="logo.svg" alt="" width="28" height="28"><div><b>Bot_of_Danilabs</b><br><small>Made by Danilabs · <a href="guide.html">Setup guide</a></small></div></div>
+    </div>
+  </section>
+  </div>
+
+  <!-- SERVER INFO -->
+  <div class="stack" data-s="srv-a" data-tab="server">
+  <section class="card" data-id="srvinfo" data-tab="server">
+    <header class="card-h"><button class="grip" aria-label="Move Server information card. Arrow up/down to reorder"></button><h2>Server information</h2><span class="count" id="sv-state">—</span><div class="tools"><button class="tool size" title="Resize" aria-label="Resize Server information card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Server information card">–</button></div></header>
+    <div class="card-b"><dl class="kv" id="sv-kv"></dl></div>
+  </section>
+  </div>
+  <div class="stack" data-s="srv-b" data-tab="server">
+  <section class="card" data-id="srvplayers" data-tab="server">
+    <header class="card-h"><button class="grip" aria-label="Move Players online card. Arrow up/down to reorder"></button><h2>Players online</h2><span class="count" id="sv-count">0</span><div class="tools"><button class="tool size" title="Resize" aria-label="Resize Players online card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Players online card">–</button></div></header>
+    <div class="card-b"><ul class="list" id="sv-players"></ul></div>
+  </section>
+  </div>
+
+  <!-- SYSTEM HEALTH -->
+  <div class="stack" data-s="hl-a" data-tab="health">
+  <section class="card" data-id="syshealth" data-tab="health">
+    <header class="card-h"><button class="grip" aria-label="Move System health card. Arrow up/down to reorder"></button><h2>System health</h2><span class="count" id="hl-mode">—</span><div class="tools"><button class="tool size" title="Resize" aria-label="Resize System health card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse System health card">–</button></div></header>
+    <div class="card-b">
+      <p class="note" id="hl-note" hidden></p>
+      <dl class="kv" id="hl-kv"></dl>
+    </div>
+  </section>
+  </div>
+  <div class="stack" data-s="hl-b" data-tab="health">
+  <section class="card" data-id="history" data-tab="health">
+    <header class="card-h"><button class="grip" aria-label="Move Connection history card. Arrow up/down to reorder"></button><h2>Connection history</h2><span class="count" id="hl-hcount">0</span><div class="tools"><button class="tool size" title="Resize" aria-label="Resize Connection history card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Connection history card">–</button></div></header>
+    <div class="card-b"><ul class="list hist" id="hl-hist"></ul><p class="muted" id="hl-hempty">No connection events yet.</p></div>
+  </section>
+  </div>
+
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+  <button type="button" data-tab="home" data-tabbtn aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Overview</span></button>
+  <button type="button" data-tab="control" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/><path d="M7.2 6h9.6a4.2 4.2 0 0 1 4 3l1.2 5.2a3 3 0 0 1-5.3 2.4L15 14H9l-1.7 2.6A3 3 0 0 1 2 14.2L3.2 9a4.2 4.2 0 0 1 4-3Z"/></svg><span>Control</span></button>
+    <button type="button" data-tab="auto" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Automation</span></button>
+  <button type="button" data-tab="console" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M13 15h4"/></svg><span>Console</span></button>
+    <button type="button" data-tab="server" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg><span>Server</span></button>
+    <button type="button" data-tab="health" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span>Health</span></button>
+  <button type="button" data-tab="setup" data-tabbtn><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
+</nav>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="play.js"></script>
+<script src="v5.js"></script>
+</body>
+</html>

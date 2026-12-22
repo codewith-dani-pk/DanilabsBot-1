@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup guide – Bot_of_Danilabs</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<style>
+  main.guide { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 14px; }
+  .guide ol, .guide ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+  code { background: var(--surface2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; } td:first-child { white-space: nowrap; }
+</style>
+<script>try{var t=JSON.parse(localStorage.getItem("danilabs.theme"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/"><img src="logo.svg" alt="" width="34" height="34"><span class="brand-t"><b>Bot_of_Danilabs</b><small>by Danilabs</small></span></a>
+<div class="top-actions"><a class="btn ghost" href="/" style="display:inline-flex;align-items:center;text-decoration:none">← Dashboard</a></div></header>
+<main class="guide">
+  <section class="card"><header class="card-h"><h2>1 · Prepare the Minecraft server (Aternos)</h2></header><div class="card-b"><ol>
+    <li>Open your server and install <b>Paper</b> as the software.</li>
+    <li>Turn on <b>Cracked</b> mode (the bot joins offline-mode).</li>
+    <li>Install <code>ViaVersion</code>, <code>ViaBackwards</code> and <code>ViaRewind</code> so the bot can join any version.</li>
+  </ol></div></section>
+  <section class="card"><header class="card-h"><h2>2 · Configure the bot</h2></header><div class="card-b"><ol>
+    <li>Edit <code>settings.json</code>: <code>server.ip</code>, <code>server.port</code> and <code>bot-account.username</code>. You can also change these later from the dashboard.</li>
+    <li>Set <code>utils.auto-auth.password</code> – used for <code>/register</code> and <code>/login</code> on servers with an auth plugin. Better: set the environment variable <code>BOT_AUTH_PASSWORD</code> so it never lands in Git.</li>
+    <li><b>Dashboard lock:</b> the first visit asks you to create a password (from another device you also need the setup code printed in the server log). You can change it in <i>Account &amp; advanced</i>. Alternatively set <code>DASHBOARD_PASSWORD</code>.</li>
+    <li>Run <code>npm install</code> then <code>npm start</code>. Open <code>http://localhost:5000</code>.</li>
+  </ol></div></section>
+  <section class="card"><header class="card-h"><h2>3 · Host it 24/7 (Replit / Render)</h2></header><div class="card-b"><ol>
+    <li>Upload the project to a GitHub repository (the <code>.gitignore</code> already skips <code>node_modules</code> and <code>.env</code>).</li>
+    <li>Import it into your host and set the run command to <code>npm start</code>.</li>
+    <li>Set <code>KEEPALIVE_URL</code> (Render sets <code>RENDER_EXTERNAL_URL</code> for you) so the bot pings itself every 10 minutes.</li>
+  </ol></div></section>
+  <section class="card"><header class="card-h"><h2>Dashboard tips</h2></header><div class="card-b"><ul>
+    <li><b>Move cards:</b> drag the dotted handle, or focus it and use the arrow keys. <b>⤢</b> resizes, <b>–</b> collapses. Use <b>Layout</b> for presets, lock and reset.</li>
+    <li><b>Control pad:</b> hold a direction to walk, tap Jump, toggle Sneak/Sprint. Automation pauses while you drive and resumes after 15 s (or press <i>Resume auto</i>).</li>
+    <li><b>Keyboard:</b> tick “Keyboard controls” → WASD, Space, Shift (sneak), Q (sprint), arrow keys to look.</li>
+    <li><b>On a phone</b> the bottom bar switches between Home, Control, Console and Setup.</li>
+  </ul></div></section>
+  <section class="card"><header class="card-h"><h2>Console commands</h2></header><div class="card-b">
+    <p class="muted" style="margin-top:0">Plain text is chat, <code>/command</code> goes to the server, and <code>.command</code> controls the bot:</p>
+    <table>
+      <tr><td><code>.help</code></td><td>List all commands</td></tr>
+      <tr><td><code>.status</code> <code>.pos</code> <code>.players</code> <code>.inv</code></td><td>Information</td></tr>
+      <tr><td><code>.walk forward 3</code></td><td>Walk forward / back / left / right for N seconds</td></tr>
+      <tr><td><code>.jump</code> <code>.sneak</code> <code>.sprint</code></td><td>Actions (sneak and sprint accept on/off)</td></tr>
+      <tr><td><code>.look north</code></td><td>north, south, east, west, up, down, level – or <code>.look yaw pitch</code></td></tr>
+      <tr><td><code>.goto x y z</code></td><td>Pathfind to coordinates</td></tr>
+      <tr><td><code>.follow Name</code></td><td>Follow a nearby player</td></tr>
+      <tr><td><code>.stop</code> <code>.auto</code></td><td>Stop moving / hand control back to automation</td></tr>
+      <tr><td><code>.hotbar 3</code> <code>.eat</code></td><td>Select a hotbar slot / eat now</td></tr>
+      <tr><td><code>.say text</code> <code>.reconnect</code></td><td>Chat / restart the connection</td></tr>
+    </table>
+  </div></section>
+  <p class="muted" style="text-align:center">Bot_of_Danilabs · made by Danilabs</p>
+</main>
+</body>
+</html>
