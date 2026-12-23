@@ -28,10 +28,24 @@ const opts = () => cfg.config.viewer || {};
 const port = () => Number(opts().port) || 3007;
 const wanted = () => opts().enabled !== false;
 
+// prismarine-viewer only knows some Minecraft versions. For a newer server its page would pop up "null is not supported"
+// and show nothing, so check first and say so (Manual Play then uses the 2D map).
+function versionProblem(bot) {
+  try {
+    const v = require("prismarine-viewer/viewer/lib/version");
+    const ver = bot && bot.version;
+    if (!ver || v.getVersion(ver) !== null) return "";
+    const list = v.supportedVersions;
+    return `The 3D viewer does not support Minecraft ${ver} (it supports ${list[0]} to ${list[list.length - 1]}, and no newer viewer release exists). Manual Play uses the 2D map. To get 3D, set Server > Version to a supported one, e.g. ${list[list.length - 1]} (works only if the server accepts older clients, e.g. with ViaBackwards)`;
+  } catch (_) { return ""; }
+}
+
 function attach(bot) {
   detach();
   if (!wanted()) return;
   if (!lib) { lastErr = loadErr; return; }
+  const vp = versionProblem(bot);
+  if (vp) { lastErr = vp; addLog(`[3D] ${vp}`); return; }
   // The library has no bind-address option and would listen on every network interface, bypassing the
   // dashboard login. We only let the dashboard proxy reach it, so force 127.0.0.1 for this one listen() call.
   const realListen = http.Server.prototype.listen;

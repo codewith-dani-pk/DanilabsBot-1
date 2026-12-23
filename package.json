@@ -1,6 +1,6 @@
 {
   "name": "bot-of-danilabs",
-  "version": "6.0.1",
+  "version": "6.0.2",
   "description": "Bot_of_Danilabs - Minecraft AFK bot with a live, responsive control dashboard.",
   "main": "index.js",
   "scripts": {

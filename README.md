@@ -207,3 +207,6 @@ Run once against the **real** stack (real mineflayer + real prismarine-viewer + 
 - `prismarine-viewer` needs the `canvas` package but does not list it, so 3D never loaded and the dashboard said "not installed". `canvas` is now in `optionalDependencies` (installed by `npm install`) and the message names the module that is really missing.
 - The dashboard rejected the viewer's own `text/plain` POSTs with 415, so the world data never arrived (only sky was shown). `/viewer/` is now handled before the JSON-only check (the login is still required).
 On a host without prebuilt `canvas` binaries (rare), run `npm install canvas` and read its error.
+
+## 6.0.2: "null is not supported"
+That pop-up comes from prismarine-viewer when the server's Minecraft version is unknown to it (it supports 1.8.8 to 1.21.4, and 1.21.x newer than that is mapped to 1.21.4; names like 26.1 or versions below 1.8 give `null`). The bot now checks the version first, skips the broken 3D page, shows the reason in the 3D badge and uses the 2D map. Fix for 3D: set Server > Version to a supported version (only works if the server accepts older clients).
