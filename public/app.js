@@ -61,10 +61,19 @@
   const LABEL = { unavailable: "Not available here", online: "Connected", connecting: "Connecting…", reconnecting: "Reconnecting", stopped: "Stopped", offline: "Disconnected" };
   let lastInv = "", lastPlayers = "";
 
+  function renderFarm(F) {
+    if (!F) return;
+    const on = F.enabled && F.spot;
+    setText("fm-state", on ? "on" : "off");
+    setText("fm-info", F.spot ? `Spot ${F.spot.x}, ${F.spot.y}, ${F.spot.z} · ${on ? (F.status || "…") : "stopped"} · mined this session: ${F.mined}` : "No spot saved yet.");
+    const t = $("#fm-toggle"); t.textContent = on ? "Stop" : "Start"; t.disabled = !F.spot;
+    $("#fm-clear").disabled = !F.spot;
+  }
   function renderState() {
     if (!S) return;
     window.dispatchEvent(new CustomEvent("bot-state", { detail: S }));
     const st = S.status;
+    renderFarm(S.farm);
     setText("lc-name", S.username || "Bot");
     setText("lc-sub", `${S.server.host}:${S.server.port} · ${S.server.version || "auto"}`);
     const lcs = $("#lc-state"); lcs.dataset.s = S.status; setText("lc-state", S.status === "reconnecting" ? `Reconnecting ${S.nextReconnectIn}s` : LABEL[S.status] || S.status);
@@ -393,6 +402,8 @@
       { p: "utils.anti-afk.enabled", t: "Anti-AFK", d: "Arm swings, hotbar changes, short walks" },
       { p: "utils.anti-afk.sneak", t: "Hold sneak", d: "Applied on the next reconnect" },
       { p: "utils.auto-reconnect", t: "Auto-reconnect", d: "Rejoin after a kick or disconnect" },
+      { p: "utils.auto-disconnect.enabled", t: "Auto-disconnect", d: "The bot leaves the server by itself, then joins again. Not while you play by hand", num: { p: "utils.auto-disconnect.every", min: 1, max: 1440, unit: "min online" } },
+      { p: "utils.auto-disconnect.rejoin", t: "Rejoin after", d: "How long the bot stays out before joining again (60 = 1 minute)", num: { p: "utils.auto-disconnect.rejoin", min: 5, max: 3600, unit: "sec", only: true } },
     ] },
     { g: "Movement", items: [
       { p: "movement.enabled", t: "Movement (master)", d: "Turns all movement below on/off" },
@@ -420,7 +431,7 @@
     { g: "Dashboard", items: [
       { p: "dashboard.manual-timeout", t: "Manual mode lasts", d: "Seconds automation stays paused after you move the bot", num: { p: "dashboard.manual-timeout", min: 3, max: 600, unit: "sec", only: true } },
       { p: "viewer.enabled", t: "3D view", d: "Real 3D world in Manual Play (needs prismarine-viewer). Reconnect to apply" },
-      { p: "viewer.firstPerson", t: "3D: first-person camera", d: "Off = a free third-person camera instead. Reconnect to apply" },
+      { p: "viewer.firstPerson", t: "3D: first-person camera", d: "Off = third-person orbit camera (drag to orbit, wheel to zoom). You can also switch live in Manual Play with U or the camera button" },
       { p: "viewer.viewDistance", t: "3D view distance", d: "Chunks you can see in 3D (2-12). Lower is faster on phones", num: { p: "viewer.viewDistance", min: 2, max: 12, unit: "chunks", only: true } },
     ] },
   ];
@@ -459,6 +470,10 @@
     }
   }
 
+  async function farmCall(action, extra) {
+    const r = await api("/api/farm", { action, ...extra });
+    toast(r.msg || (r.success ? "Done" : "Failed"), r.success ? "ok" : "err");
+  }
   function fillSettings() {
     if (!settings) return;
     $$("[data-p]").forEach((el) => { el.checked = !!get(settings, el.dataset.p); });
@@ -527,6 +542,10 @@
     ov.querySelector("[data-d]").onclick = () => ov.remove();
     document.body.appendChild(ov);
   }
+  $("#fm-set").addEventListener("click", () => farmCall("set", { start: true }));
+  $("#fm-toggle").addEventListener("click", () => farmCall(S && S.farm && S.farm.enabled ? "off" : "on"));
+  $("#fm-clear").addEventListener("click", () => farmCall("clear"));
+  $("#fm-blocks").addEventListener("change", (e) => saveSettings({ "farm.blocks": e.target.value.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean) }));
   $("#a-newkey").addEventListener("click", async () => {
     const r = await api("/api/recovery-key", { current: $("#a-cur").value });
     if (!result(r, "New recovery key created").success) return;

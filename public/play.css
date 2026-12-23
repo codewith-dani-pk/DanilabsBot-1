@@ -276,3 +276,24 @@ body.playing { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .wp-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #20263a; border-radius: 8px; }
 .wp-n { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .wp-n small { opacity: .7; }
+
+/* 3D extras: info bar, minimap, hurt flash, loader */
+#pl-3dload[hidden], #pl-3dretry[hidden] { display: none; }
+#play[data-v3d="1"][data-mini="1"] #pl-map { visibility: visible; inset: auto; left: 12px; top: 78px; width: 132px; height: 132px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); box-shadow: 0 2px 14px #000b; pointer-events: none; z-index: 1; }
+@media (max-height: 480px) { #play[data-v3d="1"][data-mini="1"] #pl-map { width: 92px; height: 92px; top: 64px; } }
+#pl-fx { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 130px 30px rgba(220,30,30,0); transition: box-shadow .35s ease-out; }
+#pl-fx.low { animation: plLow 2.4s ease-in-out infinite; }
+#pl-fx.hurt { animation: none; box-shadow: inset 0 0 130px 40px rgba(220,30,30,.6); transition: none; }
+@keyframes plLow { 0%, 100% { box-shadow: inset 0 0 110px 14px rgba(220,30,30,.0); } 50% { box-shadow: inset 0 0 130px 26px rgba(220,30,30,.32); } }
+#pl-3dload { z-index: 2; position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 12px; background: rgba(10,13,20,.8); border: 1px solid rgba(255,255,255,.18); font: 600 14px system-ui, sans-serif; }
+@media (prefers-reduced-motion: reduce) { #pl-fx.low { animation: none; box-shadow: inset 0 0 120px 20px rgba(220,30,30,.2); } }
+
+.pl-3db { position: absolute; z-index: 4; left: 50%; top: 56px; transform: translateX(-50%); max-width: min(92%, 52ch); padding: 6px 12px; border-radius: 10px; font: 600 .8rem system-ui, sans-serif; text-align: center; pointer-events: none; background: #0f1623e6; color: #e8eefc; border: 1px solid #ffffff22; }
+.pl-3db.ok { left: auto; right: 12px; top: auto; bottom: 86px; transform: none; padding: 2px 8px; background: #1b7f3be6; border-color: #3ddc84; opacity: .85; font-size: .7rem; }
+.pl-3db.bad { background: #7a1c1cee; border-color: #ff6b6b; }
+.pl-3db.wait { background: #3a3a12ee; border-color: #e0c040; }
+
+/* third person: the viewer's own OrbitControls get the mouse */
+#play[data-cam="3rd"] #pl-3d { pointer-events: auto; }
+#pl-cam.third { outline: 2px solid #3ddc84; }
+#pl-farm.on { background: #1b7f3b; outline: 2px solid #3ddc84; }

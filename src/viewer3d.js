@@ -13,7 +13,11 @@ let loadErr = "";
 try {
   lib = require("prismarine-viewer").mineflayer;
 } catch (e) {
-  loadErr = e.code === "MODULE_NOT_FOUND" ? "prismarine-viewer is not installed (run: npm install)" : e.message;
+  // prismarine-viewer uses "canvas" but does not list it as a dependency, so name the module that is really missing
+  const mod = (/Cannot find module '([^']+)'/.exec(e.message) || [])[1];
+  loadErr = e.code === "MODULE_NOT_FOUND"
+    ? (mod && mod !== "prismarine-viewer" ? `3D needs the "${mod}" package (run: npm install ${mod})` : "prismarine-viewer is not installed (run: npm install)")
+    : e.message;
 }
 
 let current = null; // the bot the viewer is attached to
@@ -59,6 +63,22 @@ function detach() {
   current = null;
   if (!b) return;
   try { if (b.viewer && b.viewer.close) b.viewer.close(); } catch (_) {}
+}
+
+// Switch between the first-person camera and the library's own third-person orbit camera (drag = orbit, wheel = zoom).
+// The library only reads `firstPerson` at start-up, so the viewer is restarted with the new value and saved.
+function setCamera(mode) {
+  const b = current;
+  const first = mode === "toggle" ? opts().firstPerson === false : mode !== "third";
+  cfg.config.viewer = cfg.config.viewer || {};
+  cfg.config.viewer.firstPerson = first;
+  try { cfg.save(); } catch (_) {}
+  if (b && ready) {
+    detach();
+    setTimeout(() => { if (!current) attach(b); }, 500); // give the old listener time to release the port
+  }
+  addLog(`[3D] Camera: ${first ? "first person" : "third person (orbit)"}`);
+  return { success: true, firstPerson: first };
 }
 
 function status() {
@@ -110,4 +130,4 @@ function proxyUpgrade(req, socket, head) {
   up.end();
 }
 
-module.exports = { attach, detach, status, proxy, proxyUpgrade };
+module.exports = { attach, detach, setCamera, status, proxy, proxyUpgrade };

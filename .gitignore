@@ -1,0 +1,8 @@
+node_modules/
+!test/mock/node_modules/
+npm-debug.log*
+.env
+*.log
+*.tmp
+data/
+.vercel

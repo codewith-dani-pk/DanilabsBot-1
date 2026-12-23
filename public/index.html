@@ -304,6 +304,17 @@
   </div>
 
   <div class="stack" data-s="auto-a" data-tab="auto">
+  <!-- STONE FARM -->
+  <section class="card" data-id="farm" data-tab="auto">
+    <header class="card-h"><button class="grip" aria-label="Move Stone farm card. Arrow up/down to reorder"></button><h2>Stone farm</h2><span class="count" id="fm-state">off</span><div class="tools"><button class="tool size" title="Resize" aria-label="Resize Stone farm card">⤢</button><button class="tool fold" title="Collapse" aria-label="Collapse Stone farm card">–</button></div></header>
+    <div class="card-b">
+      <p class="muted note">The bot stands in one place, looks the way you saved and only mines stone. Everything else (walking, fighting, sleeping…) is paused while it is on.</p>
+      <p id="fm-info" class="muted">No spot saved yet.</p>
+      <ol class="muted note" style="margin:6px 0 10px 18px;padding:0"><li>Put the bot where the farm is (Manual Play, or walk it there).</li><li>Look at the stone block with the mouse (3D view).</li><li>Press <b>Save spot and start</b>.</li></ol>
+      <div class="btn-row"><button class="btn good" id="fm-set">Save spot and start</button><button class="btn" id="fm-toggle">Stop</button><button class="btn ghost" id="fm-clear">Forget spot</button></div>
+      <label class="field" style="margin-top:10px"><span>Blocks it mines <small class="muted">comma separated</small></span><input id="fm-blocks" data-list="farm.blocks" placeholder="stone, cobblestone" spellcheck="false"></label>
+    </div>
+  </section>
   <!-- AUTOMATION -->
   <section class="card" data-id="automation" data-tab="auto">
     <header class="card-h"><button class="grip" aria-label="Move Automation card. Arrow up/down to reorder"></button><h2>Automation</h2>

@@ -236,3 +236,15 @@ test("serverless host with no storage explains what to connect instead of failin
   // and a stale instance can never overwrite a password another instance just created (setup re-reads the database)
 
 });
+
+test("3D viewer proxy: socket.io POSTs (text/plain) are not rejected as non-JSON, and still need the login", async (t) => {
+  const s = await startServer();
+  t.after(() => s.stop());
+  await s.call("POST", "/api/setup", { password: "goodpass1" });
+  // logged in: reaches the proxy (503 = viewer not running here), NOT 415
+  const ok = await s.call("POST", "/viewer/socket.io/?EIO=4&transport=polling&sid=x", "40", { "Content-Type": "text/plain;charset=UTF-8" });
+  assert.notStrictEqual(ok.status, 415, "viewer POST must not hit the JSON-only check");
+  assert.strictEqual(ok.status, 503);
+  // other POSTs still need JSON
+  assert.strictEqual((await s.call("POST", "/api/stop", "x", { "Content-Type": "text/plain" })).status, 415);
+});

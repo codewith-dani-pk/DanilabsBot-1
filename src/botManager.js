@@ -324,6 +324,116 @@ function crashRecover(delayMs) {
   setTimeout(scheduleReconnect, delayMs);
 }
 
+// ------------------------------------------------------------ stone farm ---
+const farmOn = () => !!(config.farm && config.farm.enabled && config.farm.spot);
+const PICKS = ["netherite", "diamond", "iron", "stone", "golden", "wooden"];
+function farmBlocks() { return new Set((config.farm && config.farm.blocks && config.farm.blocks.length ? config.farm.blocks : ["stone", "cobblestone"]).map((x) => String(x).toLowerCase())); }
+st.farmMined = 0; st.farmStatus = "";
+
+async function farmEquip(b) {
+  const picks = b.inventory.items().filter((i) => /_pickaxe$/.test(i.name))
+    .sort((x, y) => PICKS.indexOf(x.name.split("_")[0]) - PICKS.indexOf(y.name.split("_")[0]));
+  const best = picks[0];
+  if (best && (!b.heldItem || b.heldItem.type !== best.type)) await b.equip(best, "hand");
+  return !!best;
+}
+
+function farmModule(b) {
+  let busy = false;
+  st.farmStatus = "starting";
+  addInterval(async () => {
+    if (busy || !ready() || !farmOn()) return;
+    if (isManual()) { st.farmStatus = "paused (manual play)"; return; }
+    busy = true;
+    try {
+      const s = config.farm.spot, p = b.entity.position;
+      if (Math.hypot(p.x - s.x, p.z - s.z) > 1.2 || Math.abs(p.y - s.y) > 2) {
+        st.farmStatus = "walking back to the spot";
+        b.pathfinder.setMovements(defaultMove);
+        b.pathfinder.setGoal(new GoalNear(s.x, s.y, s.z, 0.6));
+        return;
+      }
+      if (b.pathfinder.goal) b.pathfinder.setGoal(null);
+      await b.look(s.yaw, s.pitch, true);
+      const blk = b.blockAtCursor(5);
+      if (!blk || !farmBlocks().has(blk.name)) { st.farmStatus = "waiting for stone"; return; }
+      if (!(await farmEquip(b)) && st.farmStatus !== "no pickaxe - mining by hand") { addLog("[Farm] No pickaxe in the inventory - mining by hand (slow)"); st.farmStatus = "no pickaxe - mining by hand"; }
+      else if (st.farmStatus !== "no pickaxe - mining by hand") st.farmStatus = `mining ${blk.name}`;
+      await b.dig(blk, true);
+      st.farmMined++;
+      st.lastActivity = Date.now();
+    } catch (e) {
+      if (!/abort|dig|stopped|cancel/i.test(e.message || "")) addLog(`[Farm] ${e.message}`);
+    } finally { busy = false; }
+  }, 250);
+}
+
+// Dashboard / Manual Play: set the spot (where the bot stands + where it looks), start, stop, clear.
+function farmOp(a) {
+  const act = a && a.action;
+  const f = config.farm;
+  if (act === "set") {
+    if (!ready()) return fail("Bot is not online");
+    const p = bot.entity.position;
+    f.spot = { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), yaw: +bot.entity.yaw.toFixed(3), pitch: +bot.entity.pitch.toFixed(3) };
+    if (a.start) f.enabled = true;
+    addLog(`[Farm] Spot saved at ${f.spot.x}, ${f.spot.y}, ${f.spot.z}`);
+  } else if (act === "on") {
+    if (!f.spot) return fail("Set the spot first (stand where the farm is and look at the stone)");
+    f.enabled = true;
+  } else if (act === "off") {
+    f.enabled = false;
+  } else if (act === "clear") {
+    f.enabled = false; f.spot = null;
+  } else return fail("Unknown farm action");
+  try { cfg.save(); } catch (_) {}
+  if (!farmOn() && ready()) { try { bot.pathfinder.setGoal(null); bot.clearControlStates(); } catch (_) {} }
+  st.farmStatus = farmOn() ? "starting" : "";
+  applyModules();
+  return ok(farmOn() ? "Stone farm is on" : act === "set" ? "Spot saved" : "Stone farm is off");
+}
+const farmState = () => ({ enabled: !!(config.farm && config.farm.enabled), spot: (config.farm && config.farm.spot) || null, blocks: [...farmBlocks()], mined: st.farmMined, status: farmOn() ? st.farmStatus : "" });
+
+// ------------------------------------------- auto-disconnect (planned leave) ---
+// When enabled: after `every` minutes online the bot leaves on purpose, waits `rejoin` seconds, then joins again.
+function cycleModule() {
+  const cfg = () => config.utils["auto-disconnect"] || {};
+  addInterval(() => {
+    const c = cfg();
+    if (!c.enabled || !bot || !st.connected || !running) { st.cycleAt = 0; return; }
+    const at = st.connectedAt + Math.max(1, Number(c.every) || 30) * 60000;
+    st.cycleAt = at;
+    if (Date.now() < at) return;
+    if (isManual()) return; // never kick the bot out while someone plays by hand; try again in 5s
+    cycleDisconnect();
+  }, 5000);
+}
+function cycleDisconnect() {
+  const c = config.utils["auto-disconnect"] || {};
+  const wait = Math.max(5, Number(c.rejoin) || 60) * 1000;
+  addLog(`[Cycle] Leaving on purpose - will rejoin in ${Math.round(wait / 1000)}s`);
+  pushHistory("cycle", `Planned leave, rejoin in ${Math.round(wait / 1000)}s`);
+  clearBotTimeouts();
+  viewer3d.detach();
+  releaseAllHeld();
+  teardownModules();
+  destroyBot(bot); // removes the listeners, so no 'end' event: we own the rejoin
+  bot = null;
+  st.connected = false;
+  st.connecting = false;
+  st.followTarget = null;
+  st.cycleAt = 0;
+  isReconnecting = true;
+  st.reconnectAttempts = 0;
+  st.nextReconnectAt = Date.now() + wait;
+  reconnectTimeoutId = setTimeout(() => {
+    reconnectTimeoutId = null;
+    isReconnecting = false;
+    st.nextReconnectAt = 0;
+    createBot();
+  }, wait);
+}
+
 // ------------------------------------------------------------- modules ---
 function initializeModules(initial) {
   const b = bot;
@@ -378,6 +488,15 @@ function initializeModules(initial) {
         setTimeout(() => ready() && b.chat(msg), (idx + 1) * 1000),
       );
     }
+  }
+
+  // Stone farm: stand on the saved spot, face the saved way, only mine. Nothing else runs (only login, chat and the planned-leave timer).
+  if (farmOn()) {
+    farmModule(b);
+    manualWatchModule(); // releases the keys again when Manual Play ends
+    cycleModule();
+    addLog("[Farm] Stone farm is on - other automation is paused");
+    return;
   }
 
   const circle = config.movement["circle-walk"];
@@ -440,6 +559,7 @@ function initializeModules(initial) {
   autoFleeModule();
   positionWatchModule();
   manualWatchModule();
+  cycleModule();
 
   addLog("[Modules] All modules initialized");
 }
@@ -1377,6 +1497,7 @@ function getState() {
     uptime: st.connected ? Math.floor((now - st.connectedAt) / 1000) : 0,
     processUptime: Math.floor((now - st.startedAt) / 1000),
     reconnectAttempts: st.reconnectAttempts,
+    nextCycleIn: st.cycleAt ? Math.max(0, Math.ceil((st.cycleAt - now) / 1000)) : 0,
     nextReconnectIn: st.nextReconnectAt ? Math.max(0, Math.ceil((st.nextReconnectAt - now) / 1000)) : 0,
     lastActivity: st.lastActivity,
     lastKick: st.lastKick,
@@ -1385,6 +1506,7 @@ function getState() {
     manual: isManual() ? Math.ceil((st.manualUntil - now) / 1000) : 0,
     follow: st.followTarget,
     viewer: viewer3d.status(),
+    farm: farmState(),
     target: lookingAt(),
     sleeping: !!(bot && bot.isSleeping),
     window: (() => { const w = bot && st.connected && bot.currentWindow; return w ? { id: w.id, type: String(w.type || "") } : null; })(),
@@ -1486,7 +1608,7 @@ function sendDiscordWebhook(content, color = 0x0099ff) {
 module.exports = {
   start, stop, restart, crashRecover, applyModules,
   control, walk, jump, look, goto, follow, stopAll, resumeAuto, selectHotbar, eatNow, chat,
-  heartbeat, moveDir, getWorld, interact, cursorAction, windowOp, waypointOp, wpList, attackEntity, inventoryOp,
+  heartbeat, moveDir, getWorld, interact, cursorAction, windowOp, waypointOp, farmOp, wpList, attackEntity, inventoryOp,
   getState, getPlayers, CONTROLS,
   isRunning: () => running,
   isBusy: () => isReconnecting,

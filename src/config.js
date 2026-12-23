@@ -12,11 +12,13 @@ const DEFAULTS = {
   server: { ip: "your-server.aternos.me", port: 25565, version: "", "try-creative": false },
   dashboard: { port: 5000, password: "", "manual-timeout": 15 },
   waypoints: [],
+  farm: { enabled: false, spot: null, blocks: ["stone", "cobblestone"] }, // stone farm: stand still, face one way, only mine
   viewer: { enabled: true, port: 3007, firstPerson: true, viewDistance: 6 },
   position: { enabled: false, x: 0, y: 100, z: 0 },
   utils: {
     "auto-auth": { enabled: true, password: "" },
     "anti-afk": { enabled: true, sneak: false },
+    "auto-disconnect": { enabled: false, every: 30, rejoin: 60 }, // leave on purpose every N minutes, rejoin after N seconds
     "chat-messages": {
       enabled: false,
       repeat: true,
@@ -92,6 +94,9 @@ const SCHEMA = {
   "utils.anti-afk.enabled": B,
   "utils.anti-afk.sneak": B,
   "utils.auto-reconnect": B,
+  "utils.auto-disconnect.enabled": B,
+  "utils.auto-disconnect.every": N(1, 1440),
+  "utils.auto-disconnect.rejoin": N(5, 3600),
   "utils.chat-messages.enabled": B,
   "utils.chat-messages.repeat": B,
   "utils.chat-messages.repeat-delay": N(5, 3600),
@@ -121,6 +126,7 @@ const SCHEMA = {
   "chat.allow-tp": B,
   "chat.owners": { t: "strarr", max: 32, count: 20 },
   "dashboard.manual-timeout": N(3, 600),
+  "farm.blocks": { t: "strarr", max: 20, count: 12 },
   "viewer.enabled": { ...B, restart: true },
   "viewer.port": { ...N(1024, 65535), restart: true },
   "viewer.firstPerson": { ...B, restart: true },
