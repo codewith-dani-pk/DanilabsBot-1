@@ -30,7 +30,7 @@
     ["eat", "Eat", "KeyG"], ["attack", "Attack nearest", "KeyR"],
     ["tWalk", "Tool: Walk", "KeyZ"], ["tMine", "Tool: Mine", "KeyX"], ["tPlace", "Tool: Place", "KeyC"],
     ["tUse", "Tool: Use", "KeyV"], ["tAttack", "Tool: Attack", "KeyB"], ["tInfo", "Tool: Look (what is this block?)", "KeyI"], ["legend", "Map legend", "KeyL"],
-    ["view3d", "2D map / 3D view", "KeyN"], ["places", "Saved places", "KeyK"], ["zoomIn", "Zoom in", "Equal"], ["zoomOut", "Zoom out", "Minus"], ["mode", "Surface / Inside view", "KeyM"],
+    ["view3d", "2D map / 3D view", "KeyN"], ["camera", "Camera: 1st / 3rd person", "KeyU"], ["farm", "Stone farm on / off", "KeyJ"], ["places", "Saved places", "KeyK"], ["zoomIn", "Zoom in", "Equal"], ["zoomOut", "Zoom out", "Minus"], ["mode", "Surface / Inside view", "KeyM"],
     ["stop", "Stop walking", "KeyP"], ["menu", "Settings", "KeyO"],
   ];
   const DEFAULT_KEYS = Object.fromEntries(KEYDEFS.map(([a, , k]) => [a, k]));
@@ -212,6 +212,9 @@
     root = h("div", { id: "play", hidden: true, "data-touch": "0" },
       h("canvas", { id: "pl-map" }),
       h("iframe", { id: "pl-3d", title: "3D view", hidden: true, tabindex: "-1", allow: "fullscreen" }),
+      h("div", { id: "pl-fx" }),
+      h("div", { id: "pl-3dbadge", class: "pl-3db", hidden: true }),
+      h("div", { id: "pl-3dload", hidden: true }, h("span", { id: "pl-3dload-t" }, "Loading 3D world…"), h("button", { class: "pl-ib", id: "pl-3dretry", hidden: true }, "⟳ Reload 3D")),
       h("div", { id: "pl-3dpad", hidden: true }, h("i", { class: "pl-cross" }), h("div", { class: "pl-target", id: "pl-target" }), h("div", { class: "pl-lockhint", id: "pl-lockhint" }, "Click to capture the mouse · Esc to release")),
       h("div", { class: "pl-banner", id: "pl-banner", hidden: true }),
       h("div", { class: "pl-hud" },
@@ -230,6 +233,10 @@
           h("button", { class: "pl-ib", id: "pl-fs", title: "Fullscreen" }, "⛶"),
           h("button", { class: "pl-ib", id: "pl-touch", title: "Show / hide on-screen buttons" }, "🎮"),
           h("button", { class: "pl-ib", id: "pl-leg", title: "What do the colours and icons mean? (L)" }, "🗺"),
+          h("button", { class: "pl-ib", id: "pl-mini", title: "Minimap on / off", hidden: true }, "🗺"),
+          h("button", { class: "pl-ib", id: "pl-farm", title: "Stone farm: stand here, face this way, only mine stone (J)" }, "⛏"),
+          h("button", { class: "pl-ib", id: "pl-cam", title: "Camera: first person / third person (U)", hidden: true }, "📷"),
+          h("button", { class: "pl-ib", id: "pl-3dreload", title: "Reload the 3D view", hidden: true }, "⟳"),
           h("button", { class: "pl-ib", id: "pl-places", title: "Saved places (K)" }, "📍"),
           h("button", { class: "pl-ib", id: "pl-help", title: "How to play" }, "?"),
           h("button", { class: "pl-ib", id: "pl-menu", title: "Settings" }, "⚙"),
@@ -260,7 +267,7 @@
     document.body.append(root);
     cv = $("#pl-map");
     ctx = cv.getContext("2d");
-    for (const id of ["pl-keys", "pl-wait", "pl-chat", "pl-hearts", "pl-food", "pl-xpbar", "pl-lvl", "pl-pos", "pl-info", "pl-warn", "pl-legend", "pl-msg", "pl-layer", "pl-edit", "pl-inv-win", "pl-menu-win", "pl-win", "pl-wp-win", "pl-chat-log", "pl-chat-form", "pl-chat-in", "pl-banner", "pl-mode", "pl-3d", "pl-3dpad", "pl-target", "pl-lockhint", "pl-3dbtn", "pl-tools", "pl-stopfab"]) ui[id] = document.getElementById(id);
+    for (const id of ["pl-keys", "pl-wait", "pl-chat", "pl-hearts", "pl-food", "pl-xpbar", "pl-lvl", "pl-pos", "pl-info", "pl-warn", "pl-legend", "pl-msg", "pl-layer", "pl-edit", "pl-inv-win", "pl-menu-win", "pl-win", "pl-wp-win", "pl-chat-log", "pl-chat-form", "pl-chat-in", "pl-banner", "pl-mode", "pl-3d", "pl-3dpad", "pl-target", "pl-lockhint", "pl-3dbtn", "pl-fx", "pl-3dbadge", "pl-3dload", "pl-3dload-t", "pl-3dretry", "pl-mini", "pl-farm", "pl-cam", "pl-3dreload", "pl-tools", "pl-stopfab"]) ui[id] = document.getElementById(id);
 
     bindPad();
     $("#pl-exit").addEventListener("click", closePlay);
@@ -275,6 +282,12 @@
     $("#pl-fs").addEventListener("click", toggleFullscreen);
     $("#pl-help").addEventListener("click", openTips);
     $("#pl-places").addEventListener("click", () => run("places"));
+    $("#pl-mini").addEventListener("click", () => { miniOn = !miniOn; store.set("danilabs.play.mini", miniOn); updateHud(); });
+    $("#pl-3dreload").addEventListener("click", reload3d);
+    $("#pl-cam").addEventListener("click", () => run("camera"));
+    $("#pl-farm").addEventListener("click", () => run("farm"));
+    ui["pl-3d"].addEventListener("load", fwdKeys);
+    $("#pl-3dretry").addEventListener("click", reload3d);
     $("#pl-leg").addEventListener("click", () => run("legend"));
     $("#pl-touch").addEventListener("click", () => {
       touchMode = touchOn() ? "off" : "on"; store.set("danilabs.play.touchmode", touchMode);
@@ -738,6 +751,52 @@
     clearTimeout(msgTimer); msgTimer = setTimeout(() => (m.className = "pl-msg"), 2600);
   }
 
+  /* ------------------------------------------------------ 3D view extras */
+  let miniOn = store.get("danilabs.play.mini", true) !== false, ldTimer = 0, ldStart = 0, lastHp = null, hurtT = 0, lastMini = "";
+  function watch3d() {
+    clearInterval(ldTimer); ldStart = Date.now();
+    ui["pl-3dload"].hidden = false; ui["pl-3dretry"].hidden = true; ui["pl-3dload-t"].textContent = "Loading 3D world…";
+    ldTimer = setInterval(() => {
+      let ok = false;
+      try { const d = ui["pl-3d"].contentDocument; ok = !!(d && d.querySelector("canvas")); } catch (_) {}
+      if (ok) { ui["pl-3dload"].hidden = true; clearInterval(ldTimer); }
+      else if (Date.now() - ldStart > 15000) { ui["pl-3dload-t"].textContent = "3D is taking long."; ui["pl-3dretry"].hidden = false; clearInterval(ldTimer); }
+    }, 500);
+  }
+  // Third person lets the viewer page receive the mouse (orbit/zoom), so keystrokes typed in it are passed on to Manual Play.
+  function fwdKeys() {
+    try {
+      const w = ui["pl-3d"].contentWindow; if (!w || w.__dlFwd) return; w.__dlFwd = true;
+      const pass = (e) => {
+        if (e.key === "F5" || e.key === "F12" || e.key === "F11") return;
+        dispatchEvent(new KeyboardEvent(e.type, { key: e.key, code: e.code, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, repeat: e.repeat, bubbles: true, cancelable: true }));
+        if (/^(Space|Arrow|Tab)/.test(e.code)) e.preventDefault();
+      };
+      w.addEventListener("keydown", pass); w.addEventListener("keyup", pass);
+    } catch (_) { /* the viewer is not same-origin (should not happen behind the proxy) */ }
+  }
+  function reload3d() {
+    const v = PS && PS.viewer; if (!v || !v.ready) return;
+    ui["pl-3d"].removeAttribute("src");
+    setTimeout(() => { ui["pl-3d"].setAttribute("src", v.path); watch3d(); }, 150);
+  }
+  function updateExtras(show3d) {
+    const V = PS && PS.vitals;
+    // minimap (the 2D map, shrunk into a corner) + 3D-only buttons
+    ui["pl-mini"].hidden = ui["pl-3dreload"].hidden = ui["pl-cam"].hidden = !show3d;
+    ui["pl-mini"].classList.toggle("on", miniOn);
+    const mm = show3d && miniOn ? "1" : "0";
+    root.dataset.mini = mm;
+    if (mm !== lastMini) { lastMini = mm; requestAnimationFrame(resize); }
+    // red flash when hurt, slow pulse when health is low
+    const hp = V && V.health;
+    if (hp != null) {
+      if (lastHp != null && hp < lastHp) { ui["pl-fx"].classList.add("hurt"); clearTimeout(hurtT); hurtT = setTimeout(() => ui["pl-fx"].classList.remove("hurt"), 450); }
+      lastHp = hp;
+      ui["pl-fx"].classList.toggle("low", hp > 0 && hp <= 6);
+    }
+  }
+
   /* ------------------------------------------------- Minecraft-style 3D input */
   const is3d = () => !!root && root.dataset.v3d === "1";
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -873,6 +932,22 @@
       case "attack": api("/api/play/attack", {}).then((r) => res(r)); break;
       case "zoomIn": setZoom(ppb * 1.25); break;
       case "zoomOut": setZoom(ppb * 0.8); break;
+      case "farm": {
+        const on = !!(PS && PS.farm && PS.farm.enabled);
+        api("/api/farm", on ? { action: "off" } : { action: "set", start: true }).then((r) => {
+          say(r.success ? (on ? "Stone farm stopped" : "Stone farm on - hands off, it mines what you are looking at. Press ⛏ again to stop") : (r.msg || "Could not start the farm"), true);
+          refreshState();
+        });
+        break;
+      }
+      case "camera": {
+        const v = PS && PS.viewer;
+        if (!v || !v.ready) { say("3D is not running", true); break; }
+        say(v.firstPerson ? "Third person: drag to orbit, wheel to zoom. U = back to first person" : "Switching to first person…", true);
+        ui["pl-3dload"].hidden = false; ui["pl-3dretry"].hidden = true; ui["pl-3dload-t"].textContent = "Switching camera…";
+        api("/api/play/camera", { mode: "toggle" }).then(() => { setTimeout(() => { reload3d(); refreshState(); }, 1300); });
+        break;
+      }
       case "view3d": {
         const v = PS && PS.viewer;
         say(v && v.ready ? "Manual Play is 3D - move with WASD / the stick" : !v ? "Waiting for the bot…" : !v.installed ? "3D needs prismarine-viewer: run npm install, then restart" : !v.enabled ? "3D is switched off (viewer.enabled)" : `3D is not running${v.error ? ": " + v.error : ""} - showing the 2D map`, true);
@@ -1000,13 +1075,31 @@
     const vw = PS && PS.viewer, show3d = !!(vw && vw.ready && PS.connected); // Manual Play is 3D-only; the 2D map is just the fallback when 3D is not running
     root.dataset.v3d = show3d ? "1" : "0";
     ui["pl-3d"].hidden = !show3d;
-    ui["pl-3dpad"].hidden = !show3d;
+    const third = show3d && vw.firstPerson === false; // third person = the viewer's orbit camera gets the mouse
+    root.dataset.cam = third ? "3rd" : "1st";
+    ui["pl-cam"].classList.toggle("third", third);
+    ui["pl-farm"].classList.toggle("on", !!(PS && PS.farm && PS.farm.enabled));
+    ui["pl-3dpad"].hidden = !show3d || third;
+    if (third && locked()) document.exitPointerLock();
     updateLockHint();
     const wantWin = !!(PS && PS.connected && PS.window);
     if (wantWin && winMode !== "srv" && isOpen) openWin("srv"); else if (!wantWin && winMode === "srv") closeWin(true);
     ui["pl-target"].textContent = show3d && PS && PS.target ? PS.target.replace(/_/g, " ") : "";
-    if (show3d) { if (ui["pl-3d"].getAttribute("src") !== vw.path) ui["pl-3d"].setAttribute("src", vw.path); }
-    else if (ui["pl-3d"].getAttribute("src")) ui["pl-3d"].removeAttribute("src");
+    if (show3d) { if (ui["pl-3d"].getAttribute("src") !== vw.path) { ui["pl-3d"].setAttribute("src", vw.path); watch3d(); } }
+    else if (ui["pl-3d"].getAttribute("src")) { ui["pl-3d"].removeAttribute("src"); clearInterval(ldTimer); ui["pl-3dload"].hidden = true; }
+    updateExtras(show3d);
+    { // 3D status badge: says whether 3D is on, and if not, why and what to do
+      const b = ui["pl-3dbadge"]; let t = "", cls = "";
+      if (PS && PS.connected) {
+        if (show3d) { t = "3D"; cls = "ok"; }
+        else if (!vw) t = "";
+        else if (!vw.installed) { t = "3D off: prismarine-viewer is not installed. Run npm install and restart (not possible on Vercel)."; cls = "bad"; }
+        else if (!vw.enabled) { t = "3D off: turn on Dashboard > Auto > 3D viewer."; cls = "bad"; }
+        else if (vw.error) { t = "3D error: " + vw.error; cls = "bad"; }
+        else { t = "3D is starting…"; cls = "wait"; }
+      }
+      b.hidden = !t; b.textContent = t; b.className = "pl-3db " + cls;
+    }
     ui["pl-mode"].hidden = show3d;
     for (const id of ["pl-3dbtn", "pl-zi", "pl-zo", "pl-leg"]) { const e = document.getElementById(id); if (e) e.hidden = true; }
     for (const id of ["pl-zi", "pl-zo", "pl-leg"]) { const e = document.getElementById(id); if (e) e.hidden = show3d; }

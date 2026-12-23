@@ -184,3 +184,26 @@ No environment variable needed any more.
   - **Vercel** has no disk. Open your project > **Storage** > create an **Upstash Redis** database > **Connect Project** > Redeploy. Vercel adds the variables by itself; you type nothing. Then open the dashboard and create your password.
 - `DASHBOARD_PASSWORD` still works if you set it (it also stays valid as an emergency way in), but you do not need it.
 - Note: whoever opens a brand-new dashboard first creates the password, so do that right after deploying.
+
+## 3D view upgrades (5.8)
+- **Minimap**: round 2D map in the corner of the 3D view. Toggle with the 🗺 HUD button.
+- **Loading overlay**: "Loading 3D world..." until the viewer canvas is up. After 15s a **Reload 3D** button appears (also the ⟳ HUD button).
+- **Damage flash**: screen flashes red when hurt, and pulses when health is 6 or below.
+- These are shown in 3D mode only; the 2D map stays the fallback.
+
+- 5.8.1: 3D status badge in Manual Play: shows "3D" when running, or why it is off (not installed / switched off / error) and what to do.
+
+## Auto-disconnect (5.9)
+Dashboard > Auto > Auto-disconnect. When on, the bot leaves the server on purpose after **N minutes online** (default 30), stays out for **Rejoin after** seconds (default 60 = 1 minute), joins again, and repeats. It never leaves while you play by hand (Manual Play); it waits and tries again. `/api/state` has `nextCycleIn` (seconds until the next planned leave).
+Settings: `utils.auto-disconnect.enabled`, `.every` (minutes), `.rejoin` (seconds).
+
+## 3D camera and Stone farm (6.0)
+**Camera (3D view):** the 📷 button or **U** switches the 3D view between first person and the viewer's own third-person orbit camera (prismarine-viewer: drag = orbit, wheel = zoom). The viewer restarts for the switch and the choice is saved (`viewer.firstPerson`). In third person the mouse belongs to the viewer, so click-to-mine/place is off there; keys typed inside the viewer still reach Manual Play.
+
+**Stone farm:** Dashboard > Automation > Stone farm, or the ⛏ button / **J** in Manual Play. Stand where the farm is, look at the stone, press *Save spot and start*. The bot then stays on that spot, keeps looking the saved way and only mines the block in front of it (default `stone`, `cobblestone`; edit "Blocks it mines"). Everything else (walking, fighting, sleeping, anti-AFK walking) is paused while it is on. It uses the best pickaxe in its inventory and walks back to the spot if pushed away. Manual Play pauses it while you play. It survives a reconnect and works with Auto-disconnect. Settings: `farm.enabled`, `farm.spot`, `farm.blocks`. API: `POST /api/farm {action: set|on|off|clear, start}`.
+
+## 3D really tested (6.0.1)
+Run once against the **real** stack (real mineflayer + real prismarine-viewer + a local Node Minecraft server + a real browser): the 3D world renders with textures, and the camera switch works. That test found and fixed two things:
+- `prismarine-viewer` needs the `canvas` package but does not list it, so 3D never loaded and the dashboard said "not installed". `canvas` is now in `optionalDependencies` (installed by `npm install`) and the message names the module that is really missing.
+- The dashboard rejected the viewer's own `text/plain` POSTs with 415, so the world data never arrived (only sky was shown). `/viewer/` is now handled before the JSON-only check (the login is still required).
+On a host without prebuilt `canvas` binaries (rare), run `npm install canvas` and read its error.

@@ -150,7 +150,7 @@ function systemInfo() {
 }
 
 const BOT_KEYS = new Set(["POST /api/start", "POST /api/stop", "POST /api/restart", "POST /api/command", "GET /api/world", "POST /api/control",
-  "POST /api/play/heartbeat", "POST /api/play/move", "POST /api/play/interact", "POST /api/play/cursor", "POST /api/play/window", "POST /api/play/waypoint", "POST /api/play/attack", "POST /api/play/inventory", "POST /start", "POST /stop", "POST /command"]);
+  "POST /api/play/heartbeat", "POST /api/play/move", "POST /api/play/interact", "POST /api/play/cursor", "POST /api/play/window", "POST /api/play/waypoint", "POST /api/play/camera", "POST /api/farm", "POST /api/play/attack", "POST /api/play/inventory", "POST /start", "POST /stop", "POST /command"]);
 const routes = {
   "GET /api/state": () => [200, stateNow()],
   "GET /api/system": () => [200, systemInfo()],
@@ -171,6 +171,8 @@ const routes = {
   "POST /api/play/move": (b) => [200, bm.moveDir(b.dx, b.dz, b.sprint, !!b.rel)],
   "POST /api/play/window": (b) => bm.windowOp(b).then((r) => [200, r]),
   "POST /api/play/waypoint": (b) => [200, bm.waypointOp(b)],
+  "POST /api/farm": (b) => [200, bm.farmOp(b)],
+  "POST /api/play/camera": (b) => [200, require("./viewer3d").setCamera(["first", "third"].includes(b.mode) ? b.mode : "toggle")],
   "POST /api/play/cursor": (b) => bm.cursorAction(b.kind).then((r) => [200, r]),
   "POST /api/play/interact": (b) => bm.interact(b.kind, Number(b.x), Number(b.y), Number(b.z)).then((r) => [200, r]),
   "POST /api/play/attack": (b) => [200, bm.attackEntity(b.id)],
@@ -324,11 +326,13 @@ function handler(req, res) {
     res.writeHead(302, { Location: "/login.html", "Cache-Control": "no-store" });
     return void res.end();
   }
-  if (req.method === "POST" && !/^application\/json/i.test(req.headers["content-type"] || "") && !req.headers.authorization)
-    return sendJSON(res, 415, { success: false, msg: "JSON required" });
-
+  // The 3D viewer (socket.io) talks to its own server: it POSTs text/plain, so it must pass before the JSON-only check below.
+  // It is still behind the login (checked above) and it has no actions that change anything.
   if (url.pathname === "/viewer") { res.writeHead(302, { Location: "/viewer/" }); return void res.end(); }
   if (url.pathname.startsWith("/viewer/")) return viewer3d.proxy(req, res);
+
+  if (req.method === "POST" && !/^application\/json/i.test(req.headers["content-type"] || "") && !req.headers.authorization)
+    return sendJSON(res, 415, { success: false, msg: "JSON required" });
 
   if (key === "GET /api/events") return openStream(req, res);
   if (key === "GET /health") return sendJSON(res, 200, health());
